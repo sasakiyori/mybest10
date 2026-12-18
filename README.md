@@ -10,266 +10,37 @@
 
 🌐 **在线体验**: [https://sasakiyori.github.io/mybest10/](https://sasakiyori.github.io/mybest10/)
 
-## ✨ 功能特性
+## 使用方式
 
-- 🔍 **智能搜索** - 集成豆瓣API，快速搜索书籍信息
-- 🖼️ **多源图片搜索** - 支持豆瓣、百度图片、Google Books、Open Library多个来源，提供更多封面选择
-- 📝 **简单输入** - 10个输入框对应排名1-10位
-- 🎨 **样式自定义** - 自定义背景色、文字色、标题等
-- 🖼️ **高清生成** - 生成1080x1920高清图片
-- 💾 **自动保存** - 浏览器本地存储，数据不丢失
-- 📱 **响应式设计** - 完美支持桌面端和移动端
-- 🎯 **拖拽排序** - 轻松调整书籍排名顺序
-- ⚡ **快捷键支持** - 提升操作效率
-- 🧪 **全面测试** - 单元测试 + 属性测试保证质量
-- 🖥️ **后端服务** - 独立后端代理服务，解决CORS限制，缓存图片资源
+选择版式后点击海报上的格子。输入部分书名，从候选版本中选择封面，或上传本机图片。搜索选中后会跳到下一个空格。使用「互换位置」后再点目标格子即可换书。导出时自动去掉选中框、加号和虚线，允许保留空格。
 
-## 🚀 快速开始
+| 版式 | 内容 | PNG / JPG 尺寸 |
+| --- | --- | --- |
+| 十宫格 | 两行五列，显示排名和书名 | 1920 × 1840 |
+| 长榜单 | 前三名按 2、1、3 排列，下方显示第 4 至 10 名和作者 | 1920 × 3060 |
+| 喜好表 | 五列三行，逐格编辑标签，导出只显示封面与标签 | 1920 × 2200 |
 
-### 环境要求
+两个 Best 10 版式共用书目，喜好表独立保存。三种版式共用配色、底图和封面适配选项。选择色块会移除自定义底图。默认居中裁切，完整显示会保留白边。图片在浏览器内压缩，草稿写入当前站点的 IndexedDB。清理站点数据会删除草稿。首次打开尝试读取旧版书名、作者、内嵌封面和标题，旧版远程封面需要重新选择。
 
-- Node.js >= 18.0.0
-- npm >= 9.0.0
+## 本地运行
 
-### 安装
+Windows 用户安装 Node.js 22.12 或更高版本后，双击根目录的 **一键启动.cmd**。首次运行会联网安装依赖，然后自动打开 [本地编辑器](http://localhost:5188/mybest10/)。再次双击会复用已运行的服务。使用期间请保留启动窗口，关闭窗口即可停止服务。
 
-```bash
-# 克隆项目
-git clone <repository-url>
-cd mybest10
+手动启动时可在仓库根目录执行以下命令。
 
-# 安装前端依赖
-npm install
-
-# 安装后端依赖
-cd server && npm install && cd ..
+```sh
+npm ci
+npm run dev -- --port 5188 --strictPort
 ```
 
-### 开发
+打开终端打印的 /mybest10/ 地址。开发和预览服务都内置书籍接口，无需另开服务。使用 npm test 运行测试，npm run build 构建，npm run preview 预览。
 
-**启动前端开发服务器**
+## 搜索和部署
 
-```bash
-# 启动前端开发服务器
-npm run dev
-
-# 前端应用将在 http://localhost:5173 运行
-```
-
-**启动后端服务**
-
-```bash
-# 进入 server 目录
-cd server
-
-# 启动后端服务（生产模式）
-npm start
-
-# 或以开发模式启动（文件变更自动重启）
-npm run dev
-
-# 后端服务将在 http://localhost:3001 运行
-```
-
-### 构建
-
-```bash
-# 构建前端生产版本
-npm run build
-
-# 预览前端生产构建
-npm run preview
-```
-
-### 测试
-
-```bash
-# 运行所有测试
-npm test
-
-# 监听模式运行测试
-npm run test:watch
-
-# 运行测试UI
-npm run test:ui
-
-# 测试图片搜索功能
-# 在浏览器中打开 test-image-search.html 文件
-```
-
-## 📖 使用指南
-
-### 1. 输入书名
-
-在10个输入框中输入你想要推荐的书籍名称。支持中文、英文和其他Unicode字符。
-
-### 2. 搜索选择
-
-点击搜索按钮，选择搜索方式：
-
-- **豆瓣搜索**：从豆瓣数据库搜索，获取完整的书籍信息（作者、出版社、评分等）
-- **图片搜索**：从多个来源（豆瓣、百度图片、Google Books、Open Library）搜索书籍封面，提供更多选择
-
-系统会自动获取封面图片和书籍信息。
-
-> 💡 提示：图片搜索会并行查询多个来源，即使某个来源失败，其他来源仍可返回结果，最大化搜索成功率。
-
-### 3. 自定义样式
-
-- 选择预设模板（经典、现代、简约）
-- 自定义背景颜色和文字颜色
-- 编辑标题文字
-- 实时预览效果
-
-### 4. 生成下载
-
-点击"生成图片"按钮，等待渲染完成后下载PNG或JPG格式的图片。
-
-### 快捷键
-
-- `Ctrl/Cmd + K` - 快速聚焦到第一个空输入框
-- `Ctrl/Cmd + S` - 显示保存提示（数据已自动保存）
-- `ESC` - 关闭搜索弹窗
-
-## 🏗️ 技术栈
-
-### 核心技术
-
-- **React 19.2** - UI框架
-- **TypeScript 5.9** - 类型安全
-- **Vite 7.2** - 构建工具
-- **Tailwind CSS 4** - 样式框架
-
-### 主要依赖
-
-- **@dnd-kit** - 拖拽排序功能
-- **Canvas API** - 图片渲染引擎
-- **LocalStorage** - 数据持久化
-
-### 测试工具
-
-- **Vitest** - 单元测试框架
-- **@testing-library/react** - React组件测试
-- **fast-check** - 属性测试库
-
-## 📁 项目结构
-
-```
-src/
-├── components/          # React组件
-│   ├── BookInputList.tsx       # 书名输入列表
-│   ├── BookSearchModal.tsx     # 搜索弹窗
-│   ├── BookPreview.tsx         # 书籍预览
-│   ├── ImageGenerator.tsx      # 图片生成器
-│   ├── StyleCustomizer.tsx     # 样式自定义
-│   └── ErrorBoundary.tsx       # 错误边界
-├── contexts/            # React Context
-│   └── Best10Context.tsx       # 全局状态管理
-├── services/            # 服务层
-│   ├── doubanService.ts        # 豆瓣API服务
-│   ├── imageSearchService.ts   # 图片搜索服务（百度、Google Books、Open Library）
-│   ├── storageService.ts       # 本地存储服务
-│   └── renderService.ts        # 图片渲染服务
-├── types/               # TypeScript类型定义
-│   ├── models.ts               # 数据模型
-│   └── constants.ts            # 常量定义
-├── test/                # 测试配置
-│   └── setup.ts                # 测试环境设置
-├── App.tsx              # 主应用组件
-└── main.tsx             # 应用入口
-```
-
-## 🧪 测试策略
-
-项目采用双重测试策略确保代码质量：
-
-### 单元测试
-
-使用Vitest和@testing-library/react测试组件行为和用户交互。
-
-```bash
-npm test
-```
-
-### 属性测试
-
-使用fast-check进行属性测试，每个测试运行100次迭代，验证系统在各种输入下的正确性。
-
-测试覆盖的关键属性：
-- 数据持久化往返一致性
-- Unicode字符输入支持
-- 搜索结果完整性
-- API错误处理完整性
-- 书籍选择数据完整性
-- 排名顺序唯一性
-- Canvas渲染尺寸正确性
-- 图片导出格式正确性
-- 样式预览一致性
-- 中文字体渲染正确性
-
-## 🚢 部署
-
-### GitHub Pages 部署（推荐）
-
-本项目已配置 GitHub Actions 自动部署到 GitHub Pages：
-
-1. Fork 本仓库或推送到你的 GitHub 仓库
-2. 在仓库 Settings → Pages → Source 选择 **GitHub Actions**
-3. 推送代码到 `main` 分支后会自动构建部署
-4. 访问 `https://<用户名>.github.io/mybest10/`
-
-当前部署地址: [https://sasakiyori.github.io/mybest10/](https://sasakiyori.github.io/mybest10/)
-
-### Vercel部署
-
-1. 在Vercel导入项目
-2. 构建命令：`npm run build`
-3. 输出目录：`dist`
-4. 自动部署
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
-
-### Netlify部署
-
-1. 在Netlify导入项目
-2. 构建命令：`npm run build`
-3. 发布目录：`dist`
-4. 自动部署
-
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start)
-
-### 环境变量
-
-项目不需要额外的环境变量配置。豆瓣API通过公开代理访问。
-
-## 🔧 配置说明
-
-### Vite配置
-
-项目使用Vite作为构建工具，配置文件：`vite.config.ts`
-
-### TypeScript配置
-
-- `tsconfig.json` - 基础配置
-- `tsconfig.app.json` - 应用配置
-- `tsconfig.node.json` - Node环境配置
-
-### Tailwind CSS配置
-
-使用Tailwind CSS 4，配置文件：`tailwind.config.js`（如需自定义）
-
-## 🐛 已知问题
-
-### API限制
-
-- 豆瓣官方API有CORS限制，项目使用第三方代理服务
-- 百度图片搜索使用非官方API，可能不稳定
-- 如遇到API不可用，系统会自动尝试其他来源或使用模拟数据
-
-### 浏览器兼容性
-
-- 推荐使用现代浏览器（Chrome, Firefox, Safari, Edge）
-- 需要支持Canvas API和LocalStorage
+- 书名输入停顿 350 毫秒后查询 /api/books?q=书名。服务端访问豆瓣读书联想接口，只接受固定格式的封面标识。联想结果缓存五分钟。该接口可能限流，无法保证所有书名、错别字或版本都能命中。
+- 没有候选或请求失败时，浏览器尝试 Open Library。两个来源都不可用时仍可上传本地封面。只有检索词和所请求的在线封面会发往相应服务。
+- Vercel 使用 api/books.js。纯静态托管无法运行该接口。可在 server 目录安装依赖并执行 npm start，在 HTTPS 服务后提供 /api/books，再把完整接口 URL 写入构建变量 VITE_BOOK_API。GitHub Pages 工作流从同名仓库变量读取。未配置时静态站点依赖 Open Library 和本地上传。
+- 编辑器入口为 src/App.tsx，src/Poster.tsx 共用预览和导出布局，src/Search.tsx 管理候选，src/studio.ts 负责图片归一化、草稿和导出。
 
 ## 🤝 贡献指南
 

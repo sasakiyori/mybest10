@@ -37,6 +37,8 @@ jobs:
         run: npm ci
 
       - name: Build
+        env:
+          VITE_BOOK_API: ${{ vars.VITE_BOOK_API }}
         run: npm run build
 
       - name: Setup Pages

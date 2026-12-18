@@ -3,6 +3,7 @@
  * 用于抓取百度/豆瓣图片并缓存到本地
  */
 
+import books from '../api/books.js';
 import express from 'express';
 import cors from 'cors';
 import fetch from 'node-fetch';
@@ -28,6 +29,7 @@ if (!fs.existsSync(CACHE_DIR)) {
 
 // 启用 CORS
 app.use(cors());
+app.get('/api/books', books);
 app.use(express.json());
 
 // 静态文件服务 - 提供缓存的图片

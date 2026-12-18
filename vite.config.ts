@@ -1,17 +1,18 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { defineConfig, type ViteDevServer, type PreviewServer } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/postcss'
+import books from './api/books.js'
 
-// https://vite.dev/config/
+function setup(server: ViteDevServer | PreviewServer) {
+  server.middlewares.use('/api/books', books)
+}
+
 export default defineConfig({
-  base: '/mybest10/',
-  plugins: [react()],
-  css: {
-    postcss: {
-      plugins: [tailwindcss()],
-    },
-  },
+  base: process.env.VERCEL ? '/' : '/mybest10/',
+  plugins: [
+    react(),
+    { name: 'books', configureServer: setup, configurePreviewServer: setup },
+  ],
   test: {
     globals: true,
     environment: 'jsdom',
