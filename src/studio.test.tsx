@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { Poster } from './Poster'
 import { BookSearch } from './Search'
-import { coverURL, fresh, readCover } from './studio'
+import { coverURL, fonts, fresh, readCover, sizes, upgradeDraft } from './studio'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -35,6 +35,41 @@ describe('在线封面', () => {
 })
 
 describe('海报编辑', () => {
+  it('旧草稿默认展示前十名并保留原书目', () => {
+    const rank = fresh().rank.slice(0, 10)
+    rank[9] = { title: '方舟', author: '', src: '' }
+    const d = upgradeDraft({ rank })
+    expect(d.size).toBe(10)
+    expect(d.rank).toHaveLength(20)
+    expect(d.rank.slice(0, 10)).toEqual(rank)
+    expect(d.brackets).toBe(false)
+  })
+  it.each(sizes)('两种榜单只展示前 %i 名，书名号不重复', (size) => {
+    const draft = { ...fresh(), size, brackets: true }
+    draft.rank[0] = { title: '《方舟》', author: '', src: '' }
+    draft.rank[size - 1] = { title: '夜行', author: '', src: '' }
+    for (const mode of [0, 1]) {
+      const view = render(
+        <Poster draft={{ ...draft, mode }} active={0} select={vi.fn()} svgRef={createRef()} />,
+      )
+      expect(screen.getAllByRole('button')).toHaveLength(size)
+      expect(screen.getByText('BEST ' + size)).toBeInTheDocument()
+      expect(screen.getByText('《方舟》')).toBeInTheDocument()
+      expect(screen.getByText('《夜行》')).toBeInTheDocument()
+      expect(draft.rank[size - 1].title).toBe('夜行')
+      view.unmount()
+    }
+  })
+  it('喜好表独立设置标题与标签字体，标签不加书名号', () => {
+    const d = fresh()
+    d.mode = 2
+    d.titleFont = '楷体'
+    d.bodyFont = '宋体'
+    d.brackets = true
+    render(<Poster draft={d} active={0} select={vi.fn()} svgRef={createRef()} />)
+    expect(screen.getByText(d.titles[2])).toHaveAttribute('font-family', fonts.楷体)
+    expect(screen.getByText(d.labels[0]).closest('svg')).toHaveAttribute('font-family', fonts.宋体)
+  })
   it.each([
     [0, 10],
     [1, 10],

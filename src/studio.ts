@@ -4,7 +4,14 @@ export const prompts =
   '开年首篇 最喜欢 看最多次 最想安利 最佳剧情 最喜欢的角色 最爱诡计 最意外 最惊人的死法 最喜欢的结局 最爱作者 最被低估 最过誉 最离谱 最讨厌'.split(
     ' ',
   )
-export const layouts = ['十宫格', '长榜单', '喜好表']
+export const layouts = ['封面宫格', '长榜单', '喜好表']
+export const sizes = [5, 10, 15, 20] as const
+export const fonts = {
+  黑体: 'Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif',
+  宋体: 'SimSun, Songti SC, Noto Serif CJK SC, serif',
+  楷体: 'KaiTi, Kaiti SC, STKaiti, cursive',
+  仿宋: 'FangSong, STFangsong, SimSun, serif',
+}
 export const themes = [
   ['春野', '#f6f8ec', '#35765d', '#b7d7b0', '#f8ca70'],
   ['海盐', '#edf7fc', '#3c6e95', '#abd6e9', '#ffc576'],
@@ -14,6 +21,10 @@ export const themes = [
 ]
 export type Book = { title: string; author: string; src: string }
 export type Draft = {
+  size: (typeof sizes)[number]
+  titleFont: keyof typeof fonts
+  bodyFont: keyof typeof fonts
+  brackets: boolean
   mode: number
   titles: string[]
   labels: string[]
@@ -49,14 +60,31 @@ export async function readCover(src: string, convert = normalize) {
 
 export function fresh(): Draft {
   return {
+    size: 10,
+    titleFont: '黑体',
+    bodyFont: '黑体',
+    brackets: false,
     mode: 0,
     titles: ['我的年度书单', '我的年度书单', '推理小说生涯喜好表'],
     labels: prompts,
-    rank: Array(10).fill(empty),
+    rank: Array(Math.max(...sizes)).fill(empty),
     favorites: Array(15).fill(empty),
     theme: 0,
     bg: '',
     contain: false,
+  }
+}
+
+export function visibleBooks(d: Draft) {
+  return d.mode === 2 ? d.favorites : d.rank.slice(0, d.size)
+}
+
+export function upgradeDraft(saved: Partial<Draft>): Draft {
+  const defaults = fresh()
+  return {
+    ...defaults,
+    ...saved,
+    rank: defaults.rank.map((book, i) => saved.rank?.[i] ?? book),
   }
 }
 
@@ -90,7 +118,7 @@ export async function restore(): Promise<Draft> {
   })
   return new Promise((resolve, reject) => {
     const get = db.transaction('draft').objectStore('draft').get(1)
-    get.onsuccess = () => resolve(get.result || legacy())
+    get.onsuccess = () => resolve(upgradeDraft(get.result || legacy()))
     get.onerror = reject
   })
 }

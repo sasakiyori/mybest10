@@ -22,13 +22,16 @@ import { BookSearch } from './Search'
 import {
   download,
   empty,
+  fonts,
   fresh,
   layouts,
   normalize,
   readCover,
   restore,
   save,
+  sizes,
   themes,
+  visibleBooks,
   type Book,
   type Draft,
 } from './studio'
@@ -111,7 +114,7 @@ export default function App() {
   const d = draft
   const table = d.mode === 2
   const key = table ? 'favorites' : 'rank'
-  const books = d[key],
+  const books = visibleBooks(d),
     book = books[active]
   const title = d.titles[d.mode]
   const count = books.filter((b) => b.src || (!table && b.title)).length
@@ -121,13 +124,13 @@ export default function App() {
   }
   function edit(patch: Partial<Book>) {
     update({
-      [key]: books.map((b, i) => (i === active ? { ...b, ...patch } : b)),
+      [key]: d[key].map((b, i) => (i === active ? { ...b, ...patch } : b)),
     })
   }
   function select(i: number) {
     if (busy) return
     if (swap) {
-      const next = books.slice()
+      const next = d[key].slice()
       next[active] = books[i]
       next[i] = book
       update({ [key]: next })
@@ -242,6 +245,23 @@ export default function App() {
                 )
               })}
             </div>
+            {!table && (
+              <div className="tabs sizes" role="group" aria-label="榜单数量">
+                {sizes.map((size) => (
+                  <button
+                    key={size}
+                    aria-pressed={d.size === size}
+                    onClick={() => {
+                      update({ size })
+                      setActive(Math.min(active, size - 1))
+                      setSwap(false)
+                    }}
+                  >
+                    Top {size}
+                  </button>
+                ))}
+              </div>
+            )}
             <label>
               海报标题
               <input
@@ -366,6 +386,32 @@ export default function App() {
                 <option value="contain">完整显示</option>
               </select>
             </div>
+            <div className="fonts">
+              {(['titleFont', 'bodyFont'] as const).map((field) => (
+                <label key={field}>
+                  {field === 'titleFont' ? '标题字体' : table ? '标签字体' : '正文字体'}
+                  <select
+                    value={d[field]}
+                    style={{ fontFamily: fonts[d[field]] }}
+                    onChange={(e) => update({ [field]: e.target.value })}
+                  >
+                    {Object.entries(fonts).map(([name, family]) => (
+                      <option key={name} style={{ fontFamily: family }}>{name}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            {!table && (
+              <label className="brackets">
+                <input
+                  type="checkbox"
+                  checked={d.brackets}
+                  onChange={(e) => update({ brackets: e.target.checked })}
+                />
+                作品名加书名号《 》
+              </label>
+            )}
           </section>
         </fieldset>
         <article>
@@ -384,10 +430,10 @@ export default function App() {
                   confirm(
                     table
                       ? '清空喜好表的全部书目？标签会保留。'
-                      : '清空两个 Best 10 版式共用的全部书目？',
+                      : `清空宫格和长榜单共用的前 ${d.size} 名？其余名次会保留。`,
                   )
                 ) {
-                  update({ [key]: books.map(() => empty) })
+                  update({ [key]: d[key].map((b, i) => i < books.length ? empty : b) })
                   setActive(0)
                   setSwap(false)
                 }

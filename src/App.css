@@ -115,6 +115,37 @@ h2 svg {
   background: #eff9f3;
   font-weight: 600;
 }
+.sizes button {
+  padding: 7px 0;
+  border-radius: 8px;
+}
+.fonts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+.fonts select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 7px 9px;
+  font-size: 15px;
+  color: #243e37;
+}
+.brackets {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.brackets input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--green);
+}
 label,
 .fit {
   font-size: 13px;
@@ -302,6 +333,8 @@ article {
   fieldset {
     position: sticky;
     top: 10px;
+    max-height: calc(100vh - 20px);
+    overflow-y: auto;
   }
 }
 @media (max-width: 1000px) {

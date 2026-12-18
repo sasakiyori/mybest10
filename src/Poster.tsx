@@ -1,5 +1,5 @@
 import { memo, type Ref } from 'react'
-import { themes, type Draft } from './studio'
+import { fonts, themes, visibleBooks, type Draft } from './studio'
 
 function fit(text: string, width: number, size: number) {
   const units = Array.from(text).reduce(
@@ -98,17 +98,19 @@ export function Poster({
 }) {
   const table = d.mode === 2,
     list = d.mode === 1
-  const height = table ? 1100 : list ? 1530 : 920
+  const books = visibleBooks(d)
+  const height = table ? 1100 : list
+    ? 795 + (books.length - 3) * 105
+    : 274 + (books.length / 5) * 323
   const colors = themes[d.bg ? 4 : d.theme]
   const [, paper, ink, leaf] = colors
   const title = d.titles[d.mode]
-  const books = table ? d.favorites : d.rank
   return (
     <svg
       ref={svgRef}
       className="poster"
       viewBox={'0 0 960 ' + height}
-      fontFamily="Microsoft YaHei, PingFang SC, sans-serif"
+      fontFamily={fonts[d.bodyFont]}
       textAnchor="middle"
       fill={ink}
     >
@@ -146,7 +148,7 @@ export function Poster({
             fontWeight="bold"
             letterSpacing="5"
           >
-            BEST 10
+            BEST {d.size}
           </text>
         </g>
       )}
@@ -154,11 +156,16 @@ export function Poster({
         x="480"
         y={table ? 75 : 128}
         fontSize={fit(title, 585, 54)}
+        fontFamily={fonts[d.titleFont]}
         fontWeight="bold"
       >
         {title}
       </text>
-      {books.map(({ src, title: name, author }, i) => {
+      {books.map(({ src, title, author }, i) => {
+        const raw = title.trim()
+        const name = !table && d.brackets && raw && !/^《.*》$/.test(raw)
+          ? '《' + raw + '》'
+          : raw
         const row = list && i >= 3
         const w = table ? 174 : row ? 60 : list ? (i ? 208 : 240) : 156
         const h = w * 1.44
