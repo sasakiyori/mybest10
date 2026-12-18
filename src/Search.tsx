@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Search, X } from 'lucide-react'
-import { endpoint, coverURL, type Book } from './studio'
+import { endpoint, coverURL, thumbnail, type Book } from './studio'
 
 type Result = Book & { year: string; source: string }
 type Suggestion = { title: string; author: string; year: string; cover: string }
@@ -102,7 +102,7 @@ export function BookSearch({ choose }: { choose: (book: Book) => void }) {
       {message && (
         <div className="results">
           <small role="status">{message}</small>
-          {results.map(({ src, title, author, year, source }, i) => (
+          {results.map(({ src, title, author, year }, i) => (
             <button
               key={i}
               onClick={() => {
@@ -110,15 +110,7 @@ export function BookSearch({ choose }: { choose: (book: Book) => void }) {
                 choose({ src, title, author })
               }}
             >
-              <img
-                src={
-                  source === '豆瓣读书'
-                    ? src + '&thumb=1'
-                    : src.replace('-L.jpg', '-M.jpg')
-                }
-                alt=""
-                loading="lazy"
-              />
+              <img src={thumbnail(src)} alt="" loading="lazy" />
               <span>
                 {title}
                 <small>{[author, year].filter(Boolean).join(' · ')}</small>

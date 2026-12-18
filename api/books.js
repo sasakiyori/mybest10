@@ -4,6 +4,11 @@ const cache = new Map()
 const headers = { Referer: 'https://book.douban.com/' }
 
 export default async function books(req, res) {
+  res.setHeader('Vary', 'Origin')
+  if (req.headers.origin === 'https://sasakiyori.github.io') {
+    res.setHeader('Access-Control-Allow-Origin', req.headers.origin)
+  }
+  if (req.method !== 'GET') return res.writeHead(405, { Allow: 'GET' }).end()
   const params = new URL(req.url, 'http://localhost').searchParams
   const id = params.get('cover')
   const q = params.get('q')?.trim()

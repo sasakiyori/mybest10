@@ -25,6 +25,7 @@ import {
   fresh,
   layouts,
   normalize,
+  readCover,
   restore,
   save,
   themes,
@@ -142,13 +143,10 @@ export default function App() {
     setBusy('正在处理图片…')
     setError('')
     try {
-      const file =
+      const src =
         source instanceof File
-          ? source
-          : await fetch(source.src, {
-              signal: AbortSignal.timeout(12000),
-            }).then((r) => r.blob())
-      const src = await normalize(file, background)
+          ? await normalize(source, background)
+          : await readCover(source.src)
       if (background) update({ bg: src })
       else {
         edit(
@@ -160,7 +158,11 @@ export default function App() {
         if (next >= 0 && !book.src && !(source instanceof File)) setActive(next)
       }
     } catch {
-      setError('图片读取失败，请换一个版本或上传 JPG、PNG、WebP 图片。')
+      setError(
+        source instanceof File
+          ? '图片读取失败，请上传 JPG、PNG、WebP 图片。'
+          : '封面大图和缩略图都未能加载，请重试、换一个版本或上传本地封面。',
+      )
     } finally {
       setBusy('')
     }

@@ -28,6 +28,25 @@ export const endpoint = import.meta.env.VITE_BOOK_API || '/api/books'
 export const coverURL = (key: string) =>
   endpoint + '?cover=' + encodeURIComponent(key)
 
+export function thumbnail(src: string) {
+  return src.startsWith(endpoint + '?cover=')
+    ? src + '&thumb=1'
+    : src.replace(/-L\.jpg$/, '-M.jpg')
+}
+
+export async function readCover(src: string, convert = normalize) {
+  async function load(url: string, timeout: number) {
+    const response = await fetch(url, { signal: AbortSignal.timeout(timeout) })
+    if (!response.ok) throw Error('HTTP ' + response.status)
+    return convert(await response.blob())
+  }
+  try {
+    return await load(src, 12000)
+  } catch {
+    return load(thumbnail(src), 10000)
+  }
+}
+
 export function fresh(): Draft {
   return {
     mode: 0,
